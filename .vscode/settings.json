@@ -1,0 +1,20 @@
+{
+  "editor.codeActionsOnSave": {
+    "source.fixAll": "explicit",
+    "source.fixAll.eslint": "explicit",
+    "source.removeUnusedImports": "always",
+    "source.sortImports": "always",
+  },
+  // "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "editor.tabSize": 2,
+  "editor.formatOnSave": true,
+  "[prettier]": {
+    "prettier.tabWidth": 2,
+    "prettier.printWidth": 120,
+    "prettier.endOfLine": "auto",
+    "prettier.arrowParens": "always",
+    "prettier.trailingComma": "es5",
+    "prettier.bracketSpacing": true,
+    "prettier.semi": true
+  },
+}
