@@ -3,10 +3,10 @@
    as static assets from the app's `public/` folder. Run the asset copy step
    next so these files and their referenced fonts/images exist at runtime.
 */
-@import url("/css/fonts.css");
-@import url("/css/base.css");
-@import url("/css/vendor.css");
-@import url("/css/main.css");
+/* @import url("/css/fonts.css"); */
+/* @import url("/css/base.css"); */
+/* @import url("/css/vendor.css"); */
+/* @import url("/css/main.css"); */
 
 @import "tailwindcss";
 

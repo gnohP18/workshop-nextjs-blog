@@ -8,6 +8,8 @@ const buildQuery = (params?: Params) => {
   const searchParams = new URLSearchParams();
 
   Object.entries(params).forEach(([key, value]) => {
+    if (value === undefined || value === null) return;
+    
     if (Array.isArray(value)) {
       value.forEach((v) => searchParams.append(key, String(v)));
     } else {
@@ -19,13 +21,17 @@ const buildQuery = (params?: Params) => {
 };
 
 const defaultHeader = () => {
-  const token = localStorage.getItem("TOKEN");
-  let defaultObject = {
+  let token = null; 
+  if (typeof window !== 'undefined') {
+     token = localStorage.getItem("TOKEN");
+  }
+
+  let defaultObject: HeadersInit = {
     "Content-Type": "application/json",
   };
 
   if (token) {
-    defaultObject = Object.assign({ Authorization: token }, defaultObject);
+    defaultObject = Object.assign({ Authorization: `Bearer ${token}` }, defaultObject);
   }
 
   return defaultObject;
@@ -38,88 +44,67 @@ const handleResponse = async (res: Response) => {
     : await res.text();
 
   if (!res.ok) {
-    switch (res.status) {
-      case 401:
-        throw {
-          status: res.status,
-          message: data?.message || res.statusText,
-          data: data.data,
-        } as ErrorObject;
-      case 404:
-        throw {
-          status: res.status,
-          message: data?.message || res.statusText,
-          data: data.data,
-        } as ErrorObject;
-      case 400:
-        throw {
-          status: res.status,
-          message: data?.message || res.statusText,
-          data: data.data,
-        } as ErrorObject;
-      default:
-        throw {
-          status: res.status,
-          message: data?.message || res.statusText,
-          data: data.data,
-        } as ErrorObject;
-    }
+     throw {
+        status: res.status,
+        message: data?.message || res.statusText,
+        data: data,
+      } as ErrorObject;
   }
 
   return data;
 };
 
+const getUrl = (url: string) => {
+    if (url.startsWith("http")) return url;
+    return `https://dummyjson.com${url}`;
+}
+
 export const api = {
   get: (url: string, params?: Params, headers?: HeadersInit) =>
-    fetch(`${process.env.NEXT_PUBLIC_API_URL}${url}${buildQuery(params)}`, {
+    fetch(`${getUrl(url)}${buildQuery(params)}`, {
       method: "GET",
       headers: {
         ...defaultHeader(),
         ...headers,
       },
-      credentials: "include",
     }).then(handleResponse),
 
   post: (url: string, body?: object, headers?: HeadersInit) =>
-    fetch(process.env.NEXT_PUBLIC_API_URL + url, {
+    fetch(getUrl(url), {
       method: "POST",
       headers: {
         ...defaultHeader(),
         ...headers,
       },
       body: JSON.stringify(body),
-      credentials: "include",
     }).then(handleResponse),
 
   put: (url: string, body?: object, headers?: HeadersInit) =>
-    fetch(process.env.NEXT_PUBLIC_API_URL + url, {
+    fetch(getUrl(url), {
       method: "PUT",
       headers: {
         ...defaultHeader(),
         ...headers,
       },
-      credentials: "include",
       body: JSON.stringify(body),
     }).then(handleResponse),
 
   patch: (url: string, body?: object, headers?: HeadersInit) =>
-    fetch(process.env.NEXT_PUBLIC_API_URL + url, {
+    fetch(getUrl(url), {
       method: "PATCH",
       headers: {
         ...defaultHeader(),
         ...headers,
       },
-      credentials: "include",
       body: JSON.stringify(body),
     }).then(handleResponse),
 
   delete: (url: string, headers?: HeadersInit) =>
-    fetch(process.env.NEXT_PUBLIC_API_URL + url, {
+    fetch(getUrl(url), {
       method: "DELETE",
       headers: {
         ...defaultHeader(),
         ...headers,
       },
-      credentials: "include",
     }).then(handleResponse),
 };
